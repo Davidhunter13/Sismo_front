@@ -674,6 +674,13 @@ html[data-a11y-reduce-motion] *::after { animation: none !important; transition:
 .chip-field--invalid { border-color: var(--danger); }
 .chip-field__error { display: block; margin-top: 6px; color: var(--danger); font-size: 0.75rem; }
 
+/* Consentimiento del contacto: casilla con texto largo que puede ocupar varias líneas. */
+.consent-row { display: flex; flex-direction: column; gap: 4px; padding: 10px 12px; border: 1px solid var(--ion-color-step-200, #d0d0d0); border-radius: 12px; }
+.consent-row--invalid { border-color: var(--danger); }
+.consent-row ion-checkbox { --size: 22px; }
+.consent-row ion-checkbox::part(label) { white-space: normal; }
+.consent-row__label { font-weight: 600; }
+
 /* Segmento con varias opciones cortas (p. ej. umbral de batería): sin el ancho mínimo de Ionic, caben todas. */
 .segment--compact ion-segment-button { min-width: 0; --padding-start: 4px; --padding-end: 4px; }
 

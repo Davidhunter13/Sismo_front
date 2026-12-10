@@ -32,6 +32,9 @@ credentials/
 service-account*.json
 credentials*.json
 
+# Cobertura (npm run coverage / coverage:e2e)
+coverage/
+
 # Playwright
 test-results/
 playwright-report/

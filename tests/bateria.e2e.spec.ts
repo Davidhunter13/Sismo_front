@@ -1,5 +1,5 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Page } from './fixtures';
 import { activateAlert, goTo, onboard, view } from './helpers';
 
 /** Batería simulada (Battery API del navegador) y un contacto real sin correo (no aparece la pregunta del correo). */

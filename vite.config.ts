@@ -41,5 +41,7 @@ export default defineConfig({
   build: {
     // @ionic/react incluye su librería completa de web components (~1,1 MB sin comprimir, ~330 kB gzip).
     chunkSizeWarningLimit: 1600,
+    // Mapas de fuentes solo para medir la cobertura e2e (npm run coverage:e2e): el código medido se lleva a src/.
+    sourcemap: process.env.E2E_COVERAGE === '1',
   },
 })

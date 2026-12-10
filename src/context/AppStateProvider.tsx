@@ -6,6 +6,7 @@ import type {
 } from '../types';
 import { setLang } from '../i18n';
 import { clearData, createEmptyData, loadData, newId, saveData } from '../services/storageService';
+import { loadMedical, saveMedical } from '../services/medicalVaultService';
 import { accountGone as accountGoneStored, clearAccountGone, queueChanges, startSync, type ServerState } from '../services/syncService';
 import { forgetBadges, recordAction, startBadges } from '../services/badgeService';
 import { badgeActionsFromDiff } from '../services/badgeActions';
@@ -63,6 +64,31 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   dataRef.current = data;
   // Tras restaurar desde el servidor no se vuelve a subir lo que se acaba de descargar.
   const skipSyncRef = useRef(false);
+
+  // Ficha médica: se guarda cifrada aparte (medicalVaultService), nunca en texto plano en sismo:v1:data.
+  // Hasta terminar de leerla no se escribe nada, para no borrar la guardada con el null inicial.
+  const medicalReadyRef = useRef(false);
+  useEffect(() => {
+    let cancelled = false;
+    void loadMedical().then((stored) => {
+      if (cancelled) return;
+      medicalReadyRef.current = true;
+      const current = dataRef.current.medical;
+      if (current) {
+        // Ficha de una versión anterior (texto plano) o editada mientras se leía: se guarda cifrada.
+        void saveMedical(current);
+      } else if (stored) {
+        skipSyncRef.current = true; // es la misma ficha que ya tiene el servidor: no se vuelve a subir
+        setData((d) => ({ ...d, medical: d.medical ?? stored }));
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+  useEffect(() => {
+    if (medicalReadyRef.current) void saveMedical(data.medical);
+  }, [data.medical]);
   useEffect(() => {
     if (skipSyncRef.current) skipSyncRef.current = false;
     else {
@@ -132,13 +158,25 @@ export function AppStateProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const addContact = useCallback((input: ContactInput) => {
-    const contact = { ...input, id: newId(), isSeed: false, createdAt: new Date().toISOString() };
+    const { consent, ...rest } = input;
+    const contact = { ...rest, ...(consent ? { consentAt: new Date().toISOString() } : {}), id: newId(), isSeed: false, createdAt: new Date().toISOString() };
     setData((d) => ({ ...d, contacts: ensureEmailPrimary([...d.contacts, contact]) }));
     return contact;
   }, []);
 
   const updateContact = useCallback((id: string, input: ContactInput) => {
-    setData((d) => ({ ...d, contacts: ensureEmailPrimary(d.contacts.map((c) => (c.id === id ? { ...c, ...input } : c))) }));
+    const { consent, ...rest } = input;
+    setData((d) => ({
+      ...d,
+      contacts: ensureEmailPrimary(d.contacts.map((c) => {
+        if (c.id !== id) return c;
+        // Se conserva la fecha de la primera confirmación; sin la casilla el contacto queda pendiente.
+        const consentAt = consent ? c.consentAt ?? new Date().toISOString() : undefined;
+        const next = { ...c, ...rest, consentAt };
+        if (!consentAt) delete next.consentAt;
+        return next;
+      })),
+    }));
   }, []);
 
   const deleteContact = useCallback((id: string) => {

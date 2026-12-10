@@ -1,5 +1,5 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { activateAlert, goTo, onboard, readStorage, view } from './helpers';
 
 // Las pestañas de Ionic se pulsan sobre ion-segment-button (el botón interno no recibe el clic).
@@ -208,6 +208,7 @@ async function addRealContact(page: import('@playwright/test').Page) {
   await modal.locator('ion-input[label="Correo electrónico"] input').fill('luisa@example.com');
   await modal.getByRole('radio', { name: 'Familiar' }).click();
   await page.waitForTimeout(300);
+  await modal.getByText('Le informé y aceptó ser mi contacto de emergencia').click();
   await modal.getByRole('button', { name: 'Agregar contacto' }).click();
   await expect(view(page).locator('.contact-card')).toHaveCount(1);
 }

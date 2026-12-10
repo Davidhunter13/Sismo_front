@@ -1,6 +1,21 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { loadData } from './storageService';
+import { createEmptyData, loadData, saveData } from './storageService';
+
+describe('saveData: la ficha médica no se guarda en texto plano', () => {
+  it('escribe medical: null y conserva lo demás', () => {
+    let written = '';
+    vi.stubGlobal('localStorage', { getItem: () => null, setItem: (_k: string, v: string) => (written = v), removeItem: () => undefined });
+    const medical = { bloodType: 'O+', allergies: 'Penicilina', medications: '', conditions: '', notes: '', showOnAlert: true };
+    saveData({ ...createEmptyData(), medical });
+    expect(written).not.toContain('Penicilina');
+    expect(JSON.parse(written).medical).toBeNull();
+  });
+  it('loadData conserva una ficha antigua en texto plano para migrarla a la versión cifrada', () => {
+    stubStorage({ version: 1, medical: { bloodType: 'A+', allergies: '', medications: '', conditions: '', notes: '', showOnAlert: false } });
+    expect(loadData().medical?.bloodType).toBe('A+');
+  });
+});
 
 function stubStorage(value: unknown) {
   vi.stubGlobal('localStorage', { getItem: () => JSON.stringify(value), setItem: () => undefined, removeItem: () => undefined });

@@ -1,5 +1,5 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { activateAlert, goTo, navTo, onboard, readStorage, view } from './helpers';
 
 const consoleErrors: string[] = [];
@@ -101,6 +101,7 @@ test('contactos: validación, alta, edición, borrado y persistencia', async ({ 
   const modal = page.locator('ion-modal');
   await modal.getByRole('button', { name: 'Agregar contacto' }).click();
   await expect(modal.getByText('Revise los campos marcados.')).toBeVisible();
+  await expect(modal.getByText('Confirme que le informó y que aceptó ser su contacto de emergencia.')).toBeVisible();
   await expect(modal.getByText('Ingrese al menos 2 caracteres.')).toBeVisible();
   await expect(modal.getByText('El teléfono es obligatorio.')).toBeVisible();
   await expect(modal.getByText('El correo es obligatorio.')).toBeVisible();
@@ -114,6 +115,7 @@ test('contactos: validación, alta, edición, borrado y persistencia', async ({ 
   await modal.locator('ion-input[label="Correo electrónico"] input').fill('pedro.demo@example.com');
   await modal.getByRole('radio', { name: 'Amigo/a' }).click();
   await page.waitForTimeout(300);
+  await modal.getByText('Le informé y aceptó ser mi contacto de emergencia').click();
   await modal.getByRole('button', { name: 'Agregar contacto' }).click();
   await expect(page.locator('ion-toast')).toContainText('Contacto agregado');
   await expect(view(page).locator('.contact-card')).toHaveCount(4);

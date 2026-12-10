@@ -29,6 +29,7 @@ const es = {
     missingEmail: 'Falta el correo: edítelo para que reciba el correo de alerta.',
     emailPrimary: 'Correo: principal',
     emailCopy: 'Correo: copia oculta',
+    consentPending: 'Confirmación pendiente',
   },
   form: {
     editTitle: 'Editar contacto',
@@ -46,6 +47,8 @@ const es = {
     emailHelper: 'Obligatorio: recibe el correo de alerta.',
     emailPrimary: 'Contacto principal del correo',
     emailPrimaryHint: 'Recibe el correo de alerta en «Para». Los demás lo reciben en copia oculta. Si no marca ninguno, el primero es el principal.',
+    consent: 'Le informé y aceptó ser mi contacto de emergencia',
+    consentHint: 'SISMO guardará su nombre, teléfono y correo solo para avisarle si usted activa una alerta. Puede eliminarlo cuando quiera.',
     reviewFields: 'Revise los campos marcados.',
     saveChanges: 'Guardar cambios',
     addContact: 'Agregar contacto',
@@ -88,6 +91,7 @@ const en: typeof es = {
     missingEmail: 'Email missing: edit the contact so they receive the alert email.',
     emailPrimary: 'Email: main',
     emailCopy: 'Email: blind copy',
+    consentPending: 'Confirmation pending',
   },
   form: {
     editTitle: 'Edit contact',
@@ -105,6 +109,8 @@ const en: typeof es = {
     emailHelper: 'Required: receives the alert email.',
     emailPrimary: 'Main email contact',
     emailPrimaryHint: 'Receives the alert email in “To”. The others get it as a blind copy. If none is marked, the first one is the main contact.',
+    consent: 'I told them and they agreed to be my emergency contact',
+    consentHint: 'SISMO will store their name, phone and email only to notify them if you trigger an alert. You can delete them at any time.',
     reviewFields: 'Check the highlighted fields.',
     saveChanges: 'Save changes',
     addContact: 'Add contact',

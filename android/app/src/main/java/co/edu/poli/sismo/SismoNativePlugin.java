@@ -11,6 +11,9 @@ import android.os.BatteryManager;
 import android.os.Build;
 import android.os.PowerManager;
 import android.provider.ContactsContract;
+import android.security.keystore.KeyGenParameterSpec;
+import android.security.keystore.KeyProperties;
+import android.util.Base64;
 import android.speech.tts.TextToSpeech;
 import android.view.WindowManager;
 import androidx.activity.result.ActivityResult;
@@ -29,6 +32,11 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.security.KeyStore;
+import javax.crypto.Cipher;
+import javax.crypto.KeyGenerator;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.GCMParameterSpec;
 import java.util.Locale;
 
 /**
@@ -223,6 +231,76 @@ public class SismoNativePlugin extends Plugin {
         }
         ret.put("cancelled", true);
         call.resolve(ret);
+    }
+
+    // ---------- Cifrado local con el Android Keystore (ficha médica) ----------
+
+    private static final String KEYSTORE = "AndroidKeyStore";
+    private static final String VAULT_ALIAS = "sismo_medical_v1";
+    private static final int GCM_IV_BYTES = 12;
+    private static final int GCM_TAG_BITS = 128;
+
+    /** Llave AES-256 que nunca sale del Keystore; se crea la primera vez y se borra al desinstalar la app. */
+    private SecretKey vaultKey() throws Exception {
+        KeyStore ks = KeyStore.getInstance(KEYSTORE);
+        ks.load(null);
+        if (ks.containsAlias(VAULT_ALIAS)) {
+            return ((KeyStore.SecretKeyEntry) ks.getEntry(VAULT_ALIAS, null)).getSecretKey();
+        }
+        KeyGenerator gen = KeyGenerator.getInstance(KeyProperties.KEY_ALGORITHM_AES, KEYSTORE);
+        gen.init(new KeyGenParameterSpec.Builder(VAULT_ALIAS, KeyProperties.PURPOSE_ENCRYPT | KeyProperties.PURPOSE_DECRYPT)
+            .setBlockModes(KeyProperties.BLOCK_MODE_GCM)
+            .setEncryptionPaddings(KeyProperties.ENCRYPTION_PADDING_NONE)
+            .setKeySize(256)
+            .build());
+        return gen.generateKey();
+    }
+
+    /** {text} -> {data}: Base64 de IV (12 bytes) + texto cifrado con AES-256-GCM (incluye la etiqueta de 128 bits). */
+    @PluginMethod
+    public void encryptText(PluginCall call) {
+        String text = call.getString("text");
+        if (text == null) {
+            call.reject("Falta el texto.");
+            return;
+        }
+        try {
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.ENCRYPT_MODE, vaultKey()); // el Keystore genera un IV aleatorio
+            byte[] iv = cipher.getIV();
+            byte[] ct = cipher.doFinal(text.getBytes(StandardCharsets.UTF_8));
+            byte[] out = new byte[iv.length + ct.length];
+            System.arraycopy(iv, 0, out, 0, iv.length);
+            System.arraycopy(ct, 0, out, iv.length, ct.length);
+            JSObject ret = new JSObject();
+            ret.put("data", Base64.encodeToString(out, Base64.NO_WRAP));
+            call.resolve(ret);
+        } catch (Exception e) {
+            // Sin detalles del contenido en el mensaje: solo el tipo de error.
+            call.reject("No se pudo cifrar: " + e.getClass().getSimpleName());
+        }
+    }
+
+    /** {data} -> {text}. Falla si el dato fue alterado o si la llave ya no existe (p. ej. tras reinstalar). */
+    @PluginMethod
+    public void decryptText(PluginCall call) {
+        String data = call.getString("data");
+        if (data == null) {
+            call.reject("Falta el dato cifrado.");
+            return;
+        }
+        try {
+            byte[] in = Base64.decode(data, Base64.NO_WRAP);
+            if (in.length <= GCM_IV_BYTES) throw new IllegalArgumentException("corto");
+            Cipher cipher = Cipher.getInstance("AES/GCM/NoPadding");
+            cipher.init(Cipher.DECRYPT_MODE, vaultKey(), new GCMParameterSpec(GCM_TAG_BITS, in, 0, GCM_IV_BYTES));
+            byte[] plain = cipher.doFinal(in, GCM_IV_BYTES, in.length - GCM_IV_BYTES);
+            JSObject ret = new JSObject();
+            ret.put("text", new String(plain, StandardCharsets.UTF_8));
+            call.resolve(ret);
+        } catch (Exception e) {
+            call.reject("No se pudo descifrar: " + e.getClass().getSimpleName());
+        }
     }
 
     @PluginMethod

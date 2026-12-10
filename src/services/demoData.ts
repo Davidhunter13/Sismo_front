@@ -14,13 +14,13 @@ export function testLocation(): LocationSnapshot {
 
 const hoursAgo = (h: number) => new Date(Date.now() - h * 3_600_000).toISOString();
 
-/** Contactos ficticios con números no asignables (prefijo 300 000 00xx). */
+/** Contactos ficticios con números no asignables (prefijo 300 000 00xx); se consideran confirmados. */
 export function demoContacts(): Contact[] {
   const createdAt = new Date().toISOString();
   return [
-    { id: 'demo-c1', name: 'Ana (demo)', relationship: 'Familiar', phone: '300 000 0001', email: 'ana.demo@example.com', isSeed: true, createdAt },
-    { id: 'demo-c2', name: 'Luis (demo)', relationship: 'Vecino/a', phone: '300 000 0002', email: 'luis.demo@example.com', isSeed: true, createdAt },
-    { id: 'demo-c3', name: 'Marta (demo)', relationship: 'Compañero/a de trabajo', phone: '300 000 0003', email: 'marta.demo@example.com', isSeed: true, createdAt },
+    { id: 'demo-c1', name: 'Ana (demo)', relationship: 'Familiar', phone: '300 000 0001', email: 'ana.demo@example.com', isSeed: true, createdAt, consentAt: createdAt },
+    { id: 'demo-c2', name: 'Luis (demo)', relationship: 'Vecino/a', phone: '300 000 0002', email: 'luis.demo@example.com', isSeed: true, createdAt, consentAt: createdAt },
+    { id: 'demo-c3', name: 'Marta (demo)', relationship: 'Compañero/a de trabajo', phone: '300 000 0003', email: 'marta.demo@example.com', isSeed: true, createdAt, consentAt: createdAt },
   ];
 }
 

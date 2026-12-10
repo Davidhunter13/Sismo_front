@@ -26,6 +26,7 @@ export function ContactCard({ contact, onEdit, onDelete }: ContactCardProps) {
           {contact.isSeed && <DemoBadge label={t.card.fictitious} />}
           {emailRole(contact) === 'principal' && <StatusBadge tone="info" label={t.card.emailPrimary} />}
           {emailRole(contact) === 'copia' && <StatusBadge tone="neutral" label={t.card.emailCopy} />}
+          {!contact.isSeed && !contact.consentAt && <StatusBadge tone="warning" label={t.card.consentPending} />}
         </div>
         <small>{labelOf(catalogs.relationships, contact.relationship, getLang())}</small>
         <span className="contact-card__phone"><Phone size={14} aria-hidden="true" /> {contact.phone}</span>

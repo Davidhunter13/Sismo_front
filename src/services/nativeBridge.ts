@@ -31,6 +31,9 @@ export interface SismoNativePlugin {
   /** 'sos': acceso rápido (abre el diálogo). 'sos_now': doble toque del widget (activa sin diálogo). */
   consumeLaunchAction(): Promise<{ action: 'sos' | 'sos_now' | null }>;
   shareCsv(options: { filename: string; content: string }): Promise<void>;
+  /** Cifra con AES-256-GCM y una llave del Android Keystore; `data` = Base64 de IV + texto cifrado. */
+  encryptText(options: { text: string }): Promise<{ data: string }>;
+  decryptText(options: { data: string }): Promise<{ text: string }>;
   addListener(event: 'sosRequested', listener: (data: { immediate?: boolean }) => void): Promise<PluginListenerHandle>;
 }
 

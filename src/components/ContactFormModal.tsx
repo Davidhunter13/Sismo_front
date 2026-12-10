@@ -1,5 +1,5 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
-import { IonInput, IonModal, IonToggle } from '@ionic/react';
+import { IonCheckbox, IonInput, IonModal, IonToggle } from '@ionic/react';
 import { Save, X } from 'lucide-react';
 import { useEffect, useState, type FormEvent } from 'react';
 import { useT } from '../i18n/useT';
@@ -31,7 +31,9 @@ export function ContactFormModal({ isOpen, contact, initial, onSave, onClose }: 
 
   useEffect(() => {
     if (isOpen) {
-      setForm(contact ? { name: contact.name, relationship: contact.relationship, phone: contact.phone, email: contact.email ?? '', emailPrimary: !!contact.emailPrimary } : initial ?? empty);
+      setForm(contact
+        ? { name: contact.name, relationship: contact.relationship, phone: contact.phone, email: contact.email ?? '', emailPrimary: !!contact.emailPrimary, consent: !!contact.consentAt }
+        : { ...(initial ?? empty), consent: false });
       setTouched(false);
     }
   }, [isOpen, contact, initial]);
@@ -43,7 +45,7 @@ export function ContactFormModal({ isOpen, contact, initial, onSave, onClose }: 
     e.preventDefault();
     setTouched(true);
     if (Object.keys(errors).length > 0) return;
-    onSave({ name: form.name.trim(), relationship: form.relationship, phone: form.phone.trim(), email: form.email.trim(), emailPrimary: !!form.emailPrimary });
+    onSave({ name: form.name.trim(), relationship: form.relationship, phone: form.phone.trim(), email: form.email.trim(), emailPrimary: !!form.emailPrimary, consent: true });
   };
 
   return (
@@ -120,6 +122,19 @@ export function ContactFormModal({ isOpen, contact, initial, onSave, onClose }: 
         <div className="toggle-row toggle-row--plain">
           <span><strong>{t.emailPrimary}</strong><small>{t.emailPrimaryHint}</small></span>
           <IonToggle checked={!!form.emailPrimary} onIonChange={(e) => setForm((f) => ({ ...f, emailPrimary: e.detail.checked }))} aria-label={t.emailPrimary} />
+        </div>
+        {/* Consentimiento del contacto (tercero, Ley 1581): obligatorio para guardar. */}
+        <div className={`consent-row${touched && errors.consent ? ' consent-row--invalid' : ''}`}>
+          <IonCheckbox
+            checked={!!form.consent}
+            labelPlacement="end"
+            justify="start"
+            onIonChange={(e) => setForm((f) => ({ ...f, consent: e.detail.checked }))}
+          >
+            <span className="consent-row__label">{t.consent}</span>
+          </IonCheckbox>
+          <small className="muted">{t.consentHint}</small>
+          {touched && errors.consent && <small className="chip-field__error" role="alert">{errors.consent}</small>}
         </div>
         {touched && Object.keys(errors).length > 0 && (
           <p className="form-error" role="alert">{t.reviewFields}</p>

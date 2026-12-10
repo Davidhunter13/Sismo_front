@@ -1,7 +1,7 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
 import { IonInput, IonSelect, IonSelectOption, IonTextarea, IonToggle, useIonToast } from '@ionic/react';
 import { HeartPulse, QrCode, ShieldAlert, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { AppLayout } from '../components/AppLayout';
 import { ConfirmationDialog } from '../components/ConfirmationDialog';
 import { MedicalQr } from '../components/MedicalQr';
@@ -24,6 +24,10 @@ export default function MedicalPage() {
   const bloodTypes = useCatalogs().bloodTypes;
   const { features: tf, medical: t } = useT();
   const [form, setForm] = useState<MedicalInfo>(data.medical ?? empty);
+  // La ficha cifrada se descifra al abrir la app (asíncrono): si llega después de montar la pantalla, se carga aquí.
+  useEffect(() => {
+    if (data.medical) setForm(data.medical);
+  }, [data.medical]);
   const [confirmDelete, setConfirmDelete] = useState(false);
 
   const set = <K extends keyof MedicalInfo>(key: K, value: MedicalInfo[K]) => setForm((f) => ({ ...f, [key]: value }));

@@ -1,5 +1,5 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { readStorage, view } from './helpers';
 
 /** Bienvenida con el modo de demostración apagado → asistente de registro. */
@@ -49,6 +49,7 @@ test('registro obligatorio: los 4 primeros pasos bloquean «Siguiente» y el 5.�
   await modal.locator('ion-input[label="Correo electrónico"] input').fill('luisa@example.com');
   await modal.getByRole('radio', { name: 'Familiar' }).click();
   await page.waitForTimeout(300);
+  await modal.getByText('Le informé y aceptó ser mi contacto de emergencia').click();
   await modal.getByRole('button', { name: 'Agregar contacto' }).click();
   await expect(v.getByText('1 contacto agregado.')).toBeVisible();
   await next.click();
@@ -100,6 +101,7 @@ test('registro: el contacto se puede traer de la agenda (nombre y teléfono prec
   await expect(modal.locator('ion-input[label="Teléfono"] input')).toHaveValue('320 349 8531');
   await modal.locator('ion-input[label="Correo electrónico"] input').fill('luisa@example.com');
   await modal.getByRole('radio', { name: 'Familiar' }).click();
+  await modal.getByText('Le informé y aceptó ser mi contacto de emergencia').click();
   await modal.getByRole('button', { name: 'Agregar contacto' }).click();
   await expect(v.getByText('1 contacto agregado.')).toBeVisible();
 });
@@ -121,6 +123,8 @@ test('registro: el contacto agregado se puede editar o eliminar si hubo un error
   await v.getByRole('button', { name: 'Editar Luisa' }).click();
   const modal = page.locator('ion-modal');
   await modal.locator('ion-input[label="Teléfono"] input').fill('320 349 8531');
+  // Contacto guardado antes de la casilla de consentimiento: al editarlo hay que confirmarlo.
+  await modal.getByText('Le informé y aceptó ser mi contacto de emergencia').click();
   await modal.getByRole('button', { name: 'Guardar cambios' }).click();
   await expect(v.getByText('320 349 8531 · luisa@example.com')).toBeVisible();
   expect((await readStorage(page)).contacts).toHaveLength(1);

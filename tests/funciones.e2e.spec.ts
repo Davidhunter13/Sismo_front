@@ -1,5 +1,5 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
-import { expect, test } from '@playwright/test';
+import { expect, test } from './fixtures';
 import { activateAlert, goTo, onboard, readStorage, view } from './helpers';
 
 const consoleErrors: string[] = [];
@@ -256,7 +256,16 @@ test('ficha médica: compartida por defecto en la alerta; se puede desactivar', 
   const v = view(page);
   await v.locator('ion-input').filter({ hasText: 'Alergias' }).locator('input').fill('Penicilina');
   await v.getByRole('button', { name: 'Guardar ficha' }).click();
-  expect((await readStorage(page)).medical).toMatchObject({ allergies: 'Penicilina', showOnAlert: true });
+  // Se guarda cifrada aparte (sismo:v1:medical): ni esa copia ni el estado general tienen el texto.
+  const vault = () => page.evaluate(() => localStorage.getItem('sismo:v1:medical'));
+  await expect.poll(vault).not.toBeNull();
+  const saved = await vault();
+  expect(saved).not.toContain('Penicilina');
+  expect((await readStorage(page)).medical).toBeNull();
+  // Al abrir de nuevo la app se descifra.
+  await page.reload();
+  await goTo(page, '/ficha-medica', 'Ficha médica');
+  await expect(view(page).locator('ion-input').filter({ hasText: 'Alergias' }).locator('input')).toHaveValue('Penicilina');
 
   await goTo(page, '/inicio', 'Panel principal');
   await activateAlert(page);
@@ -269,7 +278,7 @@ test('ficha médica: compartida por defecto en la alerta; se puede desactivar', 
   await goTo(page, '/ficha-medica', 'Ficha médica');
   await view(page).getByRole('switch', { name: 'Compartir en la alerta y en el SMS' }).click();
   await view(page).getByRole('button', { name: 'Guardar ficha' }).click();
-  await expect.poll(async () => (await readStorage(page)).medical.showOnAlert).toBe(false);
+  await expect.poll(vault).not.toBe(saved);
   await goTo(page, '/inicio', 'Panel principal');
   await activateAlert(page);
   await expect(view(page).locator('.medical-card')).toHaveCount(0);

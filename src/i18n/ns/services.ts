@@ -94,6 +94,7 @@ const es = {
     phoneFormat: 'Entre 7 y 15 dígitos; puede iniciar con +.',
     emailRequired: 'El correo es obligatorio.',
     emailFormat: 'Ingrese un correo válido (ej.: nombre@correo.com).',
+    consentRequired: 'Confirme que le informó y que aceptó ser su contacto de emergencia.',
   },
   email: {
     subject: (who: string) => `ALERTA SISMO: ${who} necesita ayuda`,
@@ -205,6 +206,7 @@ const en: typeof es = {
     phoneFormat: '7 to 15 digits; may start with +.',
     emailRequired: 'Email is required.',
     emailFormat: 'Enter a valid email (e.g. name@mail.com).',
+    consentRequired: 'Confirm that you told them and they agreed to be your emergency contact.',
   },
   email: {
     subject: (who: string) => `SISMO ALERT: ${who} needs help`,

@@ -40,6 +40,8 @@ export interface Contact {
   email?: string;
   /** Correo de alerta: true = lo recibe en «Para» (principal); false o ausente = en copia oculta. */
   emailPrimary?: boolean;
+  /** Fecha en que la persona declaró que informó al contacto y este aceptó (Ley 1581). Sin ella: confirmación pendiente. */
+  consentAt?: string;
   isSeed: boolean;
   createdAt: string;
 }
@@ -205,4 +207,9 @@ export interface AppData {
   postQuakeDone: string[];
 }
 
-export type ContactInput = Pick<Contact, 'name' | 'relationship' | 'phone'> & { email: string; emailPrimary?: boolean };
+export type ContactInput = Pick<Contact, 'name' | 'relationship' | 'phone'> & {
+  email: string;
+  emailPrimary?: boolean;
+  /** Casilla «Le informé y aceptó ser mi contacto de emergencia»; obligatoria para guardar. */
+  consent?: boolean;
+};

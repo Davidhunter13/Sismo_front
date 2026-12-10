@@ -2,6 +2,7 @@
 import type { AlertRecord, AppData, MeetingPoint, Settings } from '../types';
 import { normalizePostQuake } from './catalogService';
 import { devOrProd } from '../utils/env';
+import { clearMedical } from './medicalVaultService';
 
 const STORAGE_KEY = 'sismo:v1:data';
 
@@ -69,15 +70,20 @@ export function loadData(): AppData {
   }
 }
 
+/**
+ * Guarda el estado general. La ficha médica nunca va aquí en texto plano: se guarda cifrada aparte
+ * (medicalVaultService). loadData sí lee una ficha antigua de este estado para migrarla a la versión cifrada.
+ */
 export function saveData(data: AppData): void {
   try {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    localStorage.setItem(STORAGE_KEY, JSON.stringify({ ...data, medical: null }));
   } catch {
     // Almacenamiento no disponible (modo privado o cuota llena): la app sigue en memoria.
   }
 }
 
 export function clearData(): void {
+  void clearMedical();
   try {
     localStorage.removeItem(STORAGE_KEY);
   } catch {

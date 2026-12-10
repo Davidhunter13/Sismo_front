@@ -3,7 +3,7 @@
 // Cada ejecución guarda en screenshots/segunda_entrega/<AAAA-MM-DD>/visual/visual_front y codigo/codigo_front (las de otras fechas se conservan).
 // Las del backend (panel) van en visual/visual_back y codigo/codigo_back.
 // Los datos son ficticios (nombres «demo», teléfonos de prueba y correos @example.com).
-import { expect, test, type Browser, type BrowserContext, type Page } from '@playwright/test';
+import { expect, test, type Browser, type BrowserContext, type Page } from './fixtures';
 import hljs from 'highlight.js';
 import { mkdirSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -101,6 +101,7 @@ test('capturas visuales: registro y uso real (sin demostración)', async ({ brow
   await modal.getByRole('radio', { name: 'Familiar' }).click();
   await page.waitForTimeout(600);
   await shot(page, '05-registro-4-nuevo-contacto.png', true);
+  await modal.getByText('Le informé y aceptó ser mi contacto de emergencia').click();
   await modal.getByRole('button', { name: 'Agregar contacto' }).click();
   await settle(page);
   await shot(page, '06-registro-4-contactos.png');

@@ -29,6 +29,9 @@ export function validateContact(input: ContactInput): Errors {
   const email = input.email.trim();
   if (!email) errors.email = t.emailRequired;
   else if (email.length > 120 || !EMAIL_RE.test(email)) errors.email = t.emailFormat;
+
+  // Consentimiento del contacto (tercero): la persona declara que le informó y que aceptó.
+  if (!input.consent) errors.consent = t.consentRequired;
   return errors;
 }
 
