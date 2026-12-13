@@ -68,10 +68,12 @@ export default function QuakeMap({
       L.circleMarker([origin.latitude, origin.longitude], { radius: 7, className: 'real-map__pin' }).bindTooltip(t.you).addTo(map);
       points.push([origin.latitude, origin.longitude]);
     }
+    // Sin animación: si el mapa se destruye a mitad de un zoom animado (p. ej. al cambiar «Cerca de mí» / «Todo el
+    // mundo»), Leaflet termina la animación sobre un mapa borrado y lanza «Cannot read … '_leaflet_pos'».
     const frame = () => {
       map.invalidateSize();
-      if (world) map.fitBounds(L.latLngBounds([-58, -180], [75, 180]), { padding: [4, 4] });
-      else if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 9 });
+      if (world) map.fitBounds(L.latLngBounds([-58, -180], [75, 180]), { padding: [4, 4], animate: false });
+      else if (points.length) map.fitBounds(L.latLngBounds(points), { padding: [36, 36], maxZoom: 9, animate: false });
     };
     frame();
     const observer = new ResizeObserver(frame);

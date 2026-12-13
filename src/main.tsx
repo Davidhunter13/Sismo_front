@@ -3,6 +3,7 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
 import { AppErrorBoundary } from './components/AppErrorBoundary';
+import { preloadLocationPlugin } from './services/locationService';
 
 import '@ionic/react/css/core.css';
 import '@ionic/react/css/normalize.css';
@@ -11,6 +12,8 @@ import '@ionic/react/css/typography.css';
 import '@fontsource-variable/inter';
 import './styles/theme.css';
 import './styles/global.css';
+
+preloadLocationPlugin();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

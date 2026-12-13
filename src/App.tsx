@@ -1,7 +1,7 @@
 // Nota de Transparencia: Código generado/refactorizado con asistencia de IA Generativa (Claude Code) bajo la Política ODTI012 del CCS. Requiere supervisión y validación humana permanente.
 import { Capacitor } from '@capacitor/core';
 import { RequestOverlay, SplashScreen } from './components/AppLoader';
-import { IonApp, IonRouterOutlet, setupIonicReact, useIonRouter } from '@ionic/react';
+import { IonApp, IonRouterOutlet, mdTransitionAnimation, setupIonicReact, useIonRouter } from '@ionic/react';
 import { IonReactRouter } from '@ionic/react-router';
 import { useEffect, useState } from 'react';
 import { Redirect, Route } from 'react-router-dom';
@@ -35,7 +35,9 @@ import { requestSosDialog } from './services/sosRequestService';
 import { goToRoot } from './utils/navigation';
 import WelcomePage from './pages/WelcomePage';
 
-setupIonicReact({ mode: 'md' });
+// La animación de cambio de pantalla va en el paquete principal: Ionic la descarga aparte la primera vez que se
+// navega, y sin internet (versión web) esa descarga falla y la navegación lanza un error.
+setupIonicReact({ mode: 'md', navAnimation: mdTransitionAnimation });
 
 function Routes() {
   const router = useIonRouter();

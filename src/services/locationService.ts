@@ -14,6 +14,15 @@ function isGeolocationAvailable(): boolean {
   return Capacitor.isNativePlatform() || (typeof navigator !== 'undefined' && 'geolocation' in navigator);
 }
 
+/**
+ * Versión web: Capacitor descarga el código del plugin de ubicación la primera vez que se usa. Se fuerza esa descarga
+ * al abrir la app (consulta del permiso, sin diálogo) para que la ubicación funcione aunque después se pierda internet.
+ * En Android el plugin es nativo y no hace falta.
+ */
+export function preloadLocationPlugin(): void {
+  if (!Capacitor.isNativePlatform() && isGeolocationAvailable()) void checkLocationPermission();
+}
+
 /** Consulta el permiso sin abrir el diálogo del sistema. */
 export async function checkLocationPermission(): Promise<LocationPermission> {
   if (!isGeolocationAvailable()) return 'no_disponible';
