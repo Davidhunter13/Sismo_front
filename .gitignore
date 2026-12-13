@@ -38,3 +38,10 @@ coverage/
 # Playwright
 test-results/
 playwright-report/
+
+# Formularios de entrega con datos personales (cédula, correo, firma): no se suben
+docs/entregas/**/2_autorizacion_contenidos_*
+docs/entregas/**/3_descripcion_documento_*
+docs/entregas/**/WhatsApp Image*
+docs/entregas/**/*firma*
+docs/entregas/**/pruebas dco/
