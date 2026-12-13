@@ -10,6 +10,7 @@ La app vive en el repositorio `Sismo_front` (rama `main`); el backend, en su pro
 
 | Versión | Periodo | Fase · actividad del plan | Resumen |
 |---|---|---|---|
+| **3.8** | 10/12 – 11/12 | Correcciones de la revisión | Ficha médica cifrada en el teléfono, consentimiento de contactos, sin copia de seguridad de Android, cobertura unitaria y e2e · app 1.5 |
 | **3.7** | 09/11 (en curso) · **tercera entrega** | Fase 3 · L | Reinstalar en el mismo teléfono sin duplicar usuarios, teléfono nuevo con código y cuenta borrada → registro |
 | **3.6** | 09/11 | Fase 3 · L | Sismos recientes de todo el mundo (M4,5+) con gráfica, mapa mundial y lista |
 | **3.5** | 05/11 – 06/11 | Fase 3 · L | Descarga del APK desde la página informativa, APK en el bucket subido desde el panel y aviso de actualización (sugerido u obligatorio; tienda o APK) |
@@ -30,6 +31,17 @@ La app vive en el repositorio `Sismo_front` (rama `main`); el backend, en su pro
 ---
 
 ## Fase 3 · Backend y monitoreo (26/10 – 06/11)
+
+### [3.8] — 10/12 – 11/12 · Correcciones de la revisión de la segunda entrega
+
+#### Agregado
+- Ficha médica cifrada en el teléfono con AES-256-GCM: llave del Android Keystore (web: llave no exportable de Web Crypto). Se guarda aparte (`sismo:v1:medical`) y la ficha antigua en texto plano se migra sola.
+- Casilla obligatoria «Le informé y aceptó ser mi contacto de emergencia» con fecha de confirmación; los contactos anteriores quedan con «Confirmación pendiente».
+- `npm run coverage` (unitarias) y `npm run coverage:e2e` (Playwright con cobertura V8 de Chromium).
+- App Android **1.5** (`versionCode 6`).
+
+#### Cambiado
+- `android:allowBackup="false"`: los datos de la app no van a la copia de seguridad de Android.
 
 ### [3.7] — 09/11 · Reinstalar sin duplicar usuarios
 
